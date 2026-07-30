@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Punto de Venta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338ca;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #1F2937;
+            --light: #F3F4F6;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .nav-tab {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab:hover,
+        .nav-tab.active {
+            background: var(--white);
+            color: var(--primary);
+        }
+
+        .container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card:nth-child(2) {
+            border-left-color: var(--success);
+        }
+
+        .stat-card:nth-child(3) {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card:nth-child(4) {
+            border-left-color: var(--danger);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #6B7280;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .content-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .content-card h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.8rem;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .product-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .product-card .price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .product-card .stock {
+            color: #6B7280;
+            margin-bottom: 1rem;
+        }
+
+        .product-card .stock.low {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .pos-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .cart {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .cart h3 {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .cart-items {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .cart-item-price {
+            color: #6B7280;
+            font-size: 0.9rem;
+        }
+
+        .cart-item-remove {
+            color: var(--danger);
+            cursor: pointer;
+            margin-left: 1rem;
+        }
+
+        .cart-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: right;
+            padding: 1rem 0;
+            border-top: 2px solid var(--light);
+            color: var(--primary);
+        }
+
+        .search-bar {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .table th {
+            background: var(--light);
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: #F9FAFB;
+        }
+
+        @media (max-width: 768px) {
+            .pos-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🛒 Sistema Punto de Venta</h1>
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('pos')">Venta</button>
+            <button class="nav-tab" onclick="showSection('products')">Productos</button>
+            <button class="nav-tab" onclick="showSection('sales')">Ventas</button>
+            <button class="nav-tab" onclick="showSection('dashboard')">Dashboard</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section id="pos" class="section active">
+            <div class="pos-container">
+                <div>
+                    <div class="search-bar">
+                        <input type="text" id="productSearch" placeholder="🔍 Buscar producto..." onkeyup="filterProducts()">
+                    </div>
+                    <div id="productsList" class="products-grid"></div>
+                </div>
+                <div class="cart">
+                    <h3>🛒 Carrito de Compra</h3>
+                    <div id="cartItems" class="cart-items"></div>
+                    <div class="cart-total">Total: $<span id="cartTotal">0.00</span></div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label>Método de Pago</label>
+                        <select id="paymentMethod">
+                            <option value="cash">Efectivo</option>
+                            <option value="card">Tarjeta</option>
+                            <option value="transfer">Transferencia</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" style="width: 100%;" onclick="checkout()">✅ Procesar Venta</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="section">
+            <div class="content-card">
+                <h2>📦 Gestión de Productos</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" id="prodName" placeholder="Nombre del producto">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio</label>
+                        <input type="number" id="prodPrice" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock</label>
+                        <input type="number" id="prodStock" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <input type="text" id="prodCategory" placeholder="Categoría">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addProduct()">➕ Agregar Producto</button>
+            </div>
+            <div class="content-card">
+                <h2>Inventario</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Categoría</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sales" class="section">
+            <div class="content-card">
+                <h2>📋 Historial de Ventas</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Método</th>
+                            <th>Items</th>
+                            <th>Ver</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="dashboard" class="section">
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>Total Productos</h3>
+                    <div class="value" id="dashProducts">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Ventas Realizadas</h3>
+                    <div class="value" id="dashSales">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Ingresos Totales</h3>
+                    <div class="value" id="dashRevenue">$0.00</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Stock Bajo</h3>
+                    <div class="value" id="dashLowStock">0</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let cart = [];
+        let products = [];
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'products') loadProducts();
+            if (sectionId === 'sales') loadSales();
+            if (sectionId === 'dashboard') loadDashboard();
+            if (sectionId === 'pos') loadPOSProducts();
+        }
+
+        async function loadPOSProducts() {
+            const res = await fetch(`${API_URL}/products`);
+            products = await res.json();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('productsList');
+            container.innerHTML = products.map(p => `
+                <div class="product-card" onclick="addToCart(${p.id})" style="cursor: pointer;">
+                    <h3>${p.name}</h3>
+                    <div class="price">$${p.price.toFixed(2)}</div>
+                    <div class="stock ${p.stock < 10 ? 'low' : ''}">
+                        ${p.stock < 10 ? '⚠️ ' : ''}Stock: ${p.stock}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts() {
+            const search = document.getElementById('productSearch').value.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(search));
+            const container = document.getElementById('productsList');
+            container.innerHTML = filtered.map(p => `
+                <div class="product-card" onclick="addToCart(${p.id})" style="cursor: pointer;">
+                    <h3>${p.name}</h3>
+                    <div class="price">$${p.price.toFixed(2)}</div>
+                    <div class="stock ${p.stock < 10 ? 'low' : ''}">
+                        ${p.stock < 10 ? '⚠️ ' : ''}Stock: ${p.stock}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.product_id === productId);
+
+            if (existingItem) {
+                if (existingItem.quantity < product.stock) {
+                    existingItem.quantity++;
+                    existingItem.subtotal = existingItem.quantity * existingItem.price;
+                } else {
+                    alert('No hay más stock disponible');
+                    return;
+                }
+            } else {
+                cart.push({
+                    product_id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    subtotal: product.price
+                });
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+
+            container.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">$${item.price.toFixed(2)} x ${item.quantity}</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <strong>$${item.subtotal.toFixed(2)}</strong>
+                        <span class="cart-item-remove" onclick="removeFromCart(${index})"> 🗑️</span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('cartTotal').textContent = total.toFixed(2);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        async function checkout() {
+            if (cart.length === 0) {
+                alert('El carrito está vacío');
+                return;
+            }
+
+            const paymentMethod = document.getElementById('paymentMethod').value;
+
+            try {
+                const res = await fetch(`${API_URL}/sales`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        items: cart,
+                        paymentMethod
+                    })
+                });
+
+                const result = await res.json();
+
+                if (result.success) {
+                    alert(`✅ Venta procesada exitosamente\nTotal: $${result.total.toFixed(2)}`);
+                    cart = [];
+                    renderCart();
+                    loadPOSProducts();
+                }
+            } catch (error) {
+                alert('Error al procesar la venta');
+            }
+        }
+
+        async function loadProducts() {
+            const res = await fetch(`${API_URL}/products`);
+            products = await res.json();
+            renderInventory();
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTable');
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>$${p.price.toFixed(2)}</td>
+                    <td>${p.stock}</td>
+                    <td>${p.category || '-'}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addProduct() {
+            const name = document.getElementById('prodName').value;
+            const price = parseFloat(document.getElementById('prodPrice').value);
+            const stock = parseInt(document.getElementById('prodStock').value);
+            const category = document.getElementById('prodCategory').value;
+
+            if (!name || !price) {
+                alert('Nombre y precio son obligatorios');
+                return;
+            }
+
+            await fetch(`${API_URL}/products`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, price, stock: stock || 0, category })
+            });
+
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodPrice').value = '';
+            document.getElementById('prodStock').value = '';
+            document.getElementById('prodCategory').value = '';
+
+            loadProducts();
+            alert('Producto agregado exitosamente');
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('¿Estás seguro de eliminar este producto?')) return;
+
+            await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
+            loadProducts();
+        }
+
+        async function loadSales() {
+            const res = await fetch(`${API_URL}/sales`);
+            const sales = await res.json();
+
+            const tbody = document.getElementById('salesTable');
+            tbody.innerHTML = sales.map(s => `
+                <tr>
+                    <td>${s.id}</td>
+                    <td>${new Date(s.created_at).toLocaleString()}</td>
+                    <td>$${s.total.toFixed(2)}</td>
+                    <td>${s.payment_method}</td>
+                    <td>${s.items_count}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewSale(${s.id})">Ver</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function viewSale(id) {
+            const res = await fetch(`${API_URL}/sales/${id}`);
+            const sale = await res.json();
+
+            let details = `Venta #${sale.id}\nFecha: ${new Date(sale.created_at).toLocaleString()}\n\nItems:\n`;
+            sale.items.forEach(item => {
+                details += `- ${item.product_name}: ${item.quantity} x $${item.price.toFixed(2)} = $${item.subtotal.toFixed(2)}\n`;
+            });
+            details += `\nTotal: $${sale.total.toFixed(2)}\nMétodo: ${sale.payment_method}`;
+
+            alert(details);
+        }
+
+        async function loadDashboard() {
+            const res = await fetch(`${API_URL}/dashboard`);
+            const data = await res.json();
+
+            document.getElementById('dashProducts').textContent = data.totalProducts;
+            document.getElementById('dashSales').textContent = data.totalSales;
+            document.getElementById('dashRevenue').textContent = `$${data.totalRevenue.toFixed(2)}`;
+            document.getElementById('dashLowStock').textContent = data.lowStock;
+        }
+
+        loadPOSProducts();
+    </script>
+</body>
+</html>
